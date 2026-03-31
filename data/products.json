@@ -1,0 +1,20 @@
+[
+  {"id": "P001", "name": "Laptop Pro 15", "sku": "ELEC-001", "category": "Electronics", "price": 1299.99, "stock": 45, "warehouse": "San Francisco", "reorderLevel": 10},
+  {"id": "P002", "name": "4K Ultra Monitor", "sku": "ELEC-002", "category": "Electronics", "price": 549.99, "stock": 8, "warehouse": "Tokyo", "reorderLevel": 15},
+  {"id": "P003", "name": "Mechanical Keyboard", "sku": "ELEC-003", "category": "Electronics", "price": 129.99, "stock": 62, "warehouse": "London", "reorderLevel": 20},
+  {"id": "P004", "name": "Wireless Mouse", "sku": "ELEC-004", "category": "Electronics", "price": 59.99, "stock": 5, "warehouse": "San Francisco", "reorderLevel": 25},
+  {"id": "P005", "name": "Noise-Cancelling Headphones", "sku": "ELEC-005", "category": "Electronics", "price": 299.99, "stock": 30, "warehouse": "Tokyo", "reorderLevel": 10},
+  {"id": "P006", "name": "HD Webcam 1080p", "sku": "ELEC-006", "category": "Electronics", "price": 89.99, "stock": 3, "warehouse": "London", "reorderLevel": 12},
+  {"id": "P007", "name": "Ergonomic Office Chair", "sku": "FURN-001", "category": "Furniture", "price": 449.99, "stock": 18, "warehouse": "San Francisco", "reorderLevel": 5},
+  {"id": "P008", "name": "Electric Standing Desk", "sku": "FURN-002", "category": "Furniture", "price": 699.99, "stock": 7, "warehouse": "Tokyo", "reorderLevel": 8},
+  {"id": "P009", "name": "5-Shelf Bookcase", "sku": "FURN-003", "category": "Furniture", "price": 189.99, "stock": 22, "warehouse": "London", "reorderLevel": 6},
+  {"id": "P010", "name": "3-Drawer Filing Cabinet", "sku": "FURN-004", "category": "Furniture", "price": 249.99, "stock": 4, "warehouse": "San Francisco", "reorderLevel": 5},
+  {"id": "P011", "name": "Printer Paper A4 (500 sheets)", "sku": "OFFC-001", "category": "Office Supplies", "price": 12.99, "stock": 200, "warehouse": "Tokyo", "reorderLevel": 50},
+  {"id": "P012", "name": "Ballpoint Pens (Box of 50)", "sku": "OFFC-002", "category": "Office Supplies", "price": 19.99, "stock": 85, "warehouse": "London", "reorderLevel": 30},
+  {"id": "P013", "name": "Heavy-Duty Stapler", "sku": "OFFC-003", "category": "Office Supplies", "price": 34.99, "stock": 9, "warehouse": "San Francisco", "reorderLevel": 15},
+  {"id": "P014", "name": "Spiral Notebooks (Pack of 6)", "sku": "OFFC-004", "category": "Office Supplies", "price": 24.99, "stock": 110, "warehouse": "Tokyo", "reorderLevel": 40},
+  {"id": "P015", "name": "Bubble Wrap Roll 50ft", "sku": "PACK-001", "category": "Packaging", "price": 29.99, "stock": 75, "warehouse": "London", "reorderLevel": 20},
+  {"id": "P016", "name": "Small Cardboard Boxes (20-pack)", "sku": "PACK-002", "category": "Packaging", "price": 39.99, "stock": 6, "warehouse": "San Francisco", "reorderLevel": 15},
+  {"id": "P017", "name": "Packing Tape (6-roll Pack)", "sku": "PACK-003", "category": "Packaging", "price": 15.99, "stock": 120, "warehouse": "Tokyo", "reorderLevel": 30},
+  {"id": "P018", "name": "Protective Foam Sheets (25-pack)", "sku": "PACK-004", "category": "Packaging", "price": 22.99, "stock": 48, "warehouse": "London", "reorderLevel": 10}
+]
