@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>InventoryPro — Architecture</title>
+  <style>
+    *, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+
+    :root {
+      --primary:     #2563eb;
+      --sidebar-bg:  #0f172a;
+      --bg:          #f1f5f9;
+      --card-bg:     #ffffff;
+      --border:      #e2e8f0;
+      --text:        #1e293b;
+      --muted:       #64748b;
+      --success:     #22c55e;
+      --warning:     #f59e0b;
+      --danger:      #ef4444;
+      --radius:      10px;
+      --shadow:      0 1px 3px rgba(0,0,0,.08), 0 1px 2px rgba(0,0,0,.05);
+      --shadow-md:   0 4px 6px -1px rgba(0,0,0,.08);
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      font-size: 14px;
+      line-height: 1.6;
+    }
+
+    /* ── Header ── */
+    .header {
+      background: var(--sidebar-bg);
+      color: #fff;
+      padding: 28px 48px;
+    }
+    .header-inner { max-width: 1100px; margin: 0 auto; }
+    .header h1 { font-size: 22px; font-weight: 700; letter-spacing: -.3px; }
+    .header h1 span { color: #60a5fa; }
+    .header p { color: #94a3b8; margin-top: 4px; font-size: 13px; }
+
+    /* ── Layout ── */
+    .page { max-width: 1100px; margin: 0 auto; padding: 40px 24px; }
+
+    .section-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 16px;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 24px;
+      margin-bottom: 24px;
+    }
+    .card h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 16px;
+      padding-bottom: 12px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    /* ── Tech Stack ── */
+    .stack-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+      gap: 14px;
+    }
+    .stack-item {
+      background: var(--bg);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 16px;
+    }
+    .stack-item .label { font-weight: 600; font-size: 13px; margin-bottom: 4px; }
+    .stack-item .value { color: var(--muted); font-size: 12px; }
+    .stack-item .badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 600;
+      padding: 2px 7px;
+      border-radius: 99px;
+      margin-top: 6px;
+    }
+    .badge-green  { background: #dcfce7; color: #166534; }
+    .badge-blue   { background: #dbeafe; color: #1e40af; }
+    .badge-gray   { background: #f1f5f9; color: #475569; }
+    .badge-red    { background: #fee2e2; color: #991b1b; }
+
+    /* ── Architecture diagram ── */
+    .arch-diagram {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+      align-items: center;
+    }
+    .arch-layer {
+      width: 100%;
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+    }
+    .arch-label {
+      width: 100px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 14px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+    }
+    .arch-nodes {
+      flex: 1;
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .arch-node {
+      flex: 1;
+      min-width: 120px;
+      padding: 12px 14px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      border: 1.5px solid transparent;
+    }
+    .arch-node .sub { font-size: 11px; font-weight: 400; margin-top: 3px; opacity: .75; }
+    .node-server  { background: #eff6ff; border-color: #93c5fd; color: #1d4ed8; }
+    .node-page    { background: #f0fdf4; border-color: #86efac; color: #166534; }
+    .node-shared  { background: #faf5ff; border-color: #c4b5fd; color: #6d28d9; }
+    .node-data    { background: #fff7ed; border-color: #fdba74; color: #c2410c; }
+    .node-browser { background: #f8fafc; border-color: #cbd5e1; color: #475569; }
+
+    .arch-arrow {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      padding: 4px 0;
+      width: 100%;
+    }
+    .arch-arrow-inner {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 0;
+    }
+    .arrow-line { width: 1.5px; height: 18px; background: #cbd5e1; }
+    .arrow-head { width: 0; height: 0; border-left: 5px solid transparent; border-right: 5px solid transparent; border-top: 7px solid #cbd5e1; }
+    .arrow-label { font-size: 10px; color: var(--muted); margin: 2px 0; }
+
+    /* ── Data flow ── */
+    .flow-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+    .flow-step {
+      display: flex;
+      gap: 16px;
+      align-items: flex-start;
+    }
+    .flow-left {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 32px;
+      flex-shrink: 0;
+    }
+    .flow-num {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      background: var(--primary);
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .flow-connector {
+      width: 1.5px;
+      flex: 1;
+      min-height: 20px;
+      background: #e2e8f0;
+      margin: 4px 0;
+    }
+    .flow-content {
+      padding-bottom: 20px;
+    }
+    .flow-content strong { font-size: 13px; display: block; margin-bottom: 3px; }
+    .flow-content span { color: var(--muted); font-size: 12px; }
+    code {
+      font-family: 'Menlo', 'Consolas', monospace;
+      background: #f1f5f9;
+      border: 1px solid #e2e8f0;
+      border-radius: 4px;
+      padding: 1px 5px;
+      font-size: 12px;
+      color: #c026d3;
+    }
+
+    /* ── File map ── */
+    .file-table { width: 100%; border-collapse: collapse; }
+    .file-table th {
+      text-align: left;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+      color: var(--muted);
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+    }
+    .file-table td {
+      padding: 10px 12px;
+      border-bottom: 1px solid #f1f5f9;
+      font-size: 13px;
+      vertical-align: top;
+    }
+    .file-table tr:last-child td { border-bottom: none; }
+    .file-table td:first-child { font-family: 'Menlo', 'Consolas', monospace; font-size: 12px; color: #7c3aed; white-space: nowrap; }
+    .file-table td:last-child { color: var(--muted); }
+
+    /* ── Known bugs ── */
+    .bug-list { display: flex; flex-direction: column; gap: 10px; }
+    .bug-item {
+      display: flex;
+      gap: 12px;
+      background: #fff7ed;
+      border: 1px solid #fed7aa;
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .bug-num {
+      font-size: 11px;
+      font-weight: 700;
+      color: #c2410c;
+      background: #ffedd5;
+      border-radius: 4px;
+      padding: 2px 7px;
+      height: fit-content;
+      white-space: nowrap;
+      margin-top: 1px;
+    }
+    .bug-item strong { font-size: 13px; display: block; margin-bottom: 2px; color: #9a3412; }
+    .bug-item span { font-size: 12px; color: #c2410c; }
+
+    /* ── Two column ── */
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+    @media (max-width: 700px) { .two-col { grid-template-columns: 1fr; } }
+  </style>
+</head>
+<body>
+
+  <div class="header">
+    <div class="header-inner">
+      <h1><span>Inventory</span>Pro — System Architecture</h1>
+      <p>Codebase overview &middot; Tech stack &middot; Data flow &middot; File map</p>
+    </div>
+  </div>
+
+  <div class="page">
+
+    <!-- Tech Stack -->
+    <div class="section-title">Tech Stack</div>
+    <div class="card">
+      <h2>Technology</h2>
+      <div class="stack-grid">
+        <div class="stack-item">
+          <div class="label">Runtime</div>
+          <div class="value">Node.js (v18+ recommended)</div>
+          <span class="badge badge-green">Server only</span>
+        </div>
+        <div class="stack-item">
+          <div class="label">Frontend</div>
+          <div class="value">Vanilla JavaScript (ES5/ES6)</div>
+          <span class="badge badge-blue">No framework</span>
+        </div>
+        <div class="stack-item">
+          <div class="label">Styling</div>
+          <div class="value">Plain CSS with custom properties</div>
+          <span class="badge badge-blue">No preprocessor</span>
+        </div>
+        <div class="stack-item">
+          <div class="label">Data store</div>
+          <div class="value">Static JSON files on disk</div>
+          <span class="badge badge-gray">No database</span>
+        </div>
+        <div class="stack-item">
+          <div class="label">Build tooling</div>
+          <div class="value">None</div>
+          <span class="badge badge-gray">No bundler / npm</span>
+        </div>
+        <div class="stack-item">
+          <div class="label">Server</div>
+          <div class="value">Node.js <code>http</code> module — serves static files only</div>
+          <span class="badge badge-blue">Port 3000</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Architecture Diagram -->
+    <div class="section-title">System Architecture</div>
+    <div class="card">
+      <h2>Layer Diagram</h2>
+      <div class="arch-diagram">
+
+        <div class="arch-layer">
+          <div class="arch-label">Browser</div>
+          <div class="arch-nodes">
+            <div class="arch-node node-browser">User Browser<div class="sub">Chrome / Edge / Firefox</div></div>
+          </div>
+        </div>
+
+        <div class="arch-arrow">
+          <div class="arch-arrow-inner">
+            <div class="arrow-label">HTTP request</div>
+            <div class="arrow-line"></div>
+            <div class="arrow-head"></div>
+          </div>
+        </div>
+
+        <div class="arch-layer">
+          <div class="arch-label">Server</div>
+          <div class="arch-nodes">
+            <div class="arch-node node-server">server.js<div class="sub">Static file server · Port 3000</div></div>
+          </div>
+        </div>
+
+        <div class="arch-arrow">
+          <div class="arch-arrow-inner">
+            <div class="arrow-label">serves files</div>
+            <div class="arrow-line"></div>
+            <div class="arrow-head"></div>
+          </div>
+        </div>
+
+        <div class="arch-layer">
+          <div class="arch-label">Pages</div>
+          <div class="arch-nodes">
+            <div class="arch-node node-page">index.html<div class="sub">Dashboard</div></div>
+            <div class="arch-node node-page">inventory.html<div class="sub">Products</div></div>
+            <div class="arch-node node-page">orders.html<div class="sub">Orders</div></div>
+            <div class="arch-node node-page">reports.html<div class="sub">Reports</div></div>
+          </div>
+        </div>
+
+        <div class="arch-arrow">
+          <div class="arch-arrow-inner">
+            <div class="arrow-label">each page loads</div>
+            <div class="arrow-line"></div>
+            <div class="arrow-head"></div>
+          </div>
+        </div>
+
+        <div class="arch-layer">
+          <div class="arch-label">Scripts</div>
+          <div class="arch-nodes">
+            <div class="arch-node node-shared" style="min-width:160px">js/app.js<div class="sub">Shared globals (loaded first)</div></div>
+            <div class="arch-node node-page">js/dashboard.js</div>
+            <div class="arch-node node-page">js/inventory.js</div>
+            <div class="arch-node node-page">js/orders.js</div>
+            <div class="arch-node node-page">js/reports.js</div>
+          </div>
+        </div>
+
+        <div class="arch-arrow">
+          <div class="arch-arrow-inner">
+            <div class="arrow-label">fetch() at runtime</div>
+            <div class="arrow-line"></div>
+            <div class="arrow-head"></div>
+          </div>
+        </div>
+
+        <div class="arch-layer">
+          <div class="arch-label">Data</div>
+          <div class="arch-nodes">
+            <div class="arch-node node-data">data/products.json<div class="sub">18 products · 8 fields each</div></div>
+            <div class="arch-node node-data">data/orders.json<div class="sub">28 orders · 8 fields each</div></div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+
+    <!-- Data Flow + File Map -->
+    <div class="two-col">
+
+      <div class="card">
+        <h2>Data Flow</h2>
+        <div class="flow-steps">
+          <div class="flow-step">
+            <div class="flow-left"><div class="flow-num">1</div><div class="flow-connector"></div></div>
+            <div class="flow-content">
+              <strong>User navigates to a page</strong>
+              <span>Browser requests an HTML file from <code>server.js</code>, which reads it from disk and responds with the correct MIME type.</span>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-left"><div class="flow-num">2</div><div class="flow-connector"></div></div>
+            <div class="flow-content">
+              <strong>Shared utilities load</strong>
+              <span><code>js/app.js</code> is loaded first, registering <code>fetchData()</code>, <code>formatCurrency()</code>, <code>formatDate()</code>, and <code>statusBadge()</code> as globals.</span>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-left"><div class="flow-num">3</div><div class="flow-connector"></div></div>
+            <div class="flow-content">
+              <strong>Page script fetches data</strong>
+              <span>On <code>DOMContentLoaded</code>, the page script calls <code>fetchData('data/products.json')</code> and/or <code>fetchData('data/orders.json')</code>. These are separate HTTP requests back to <code>server.js</code>.</span>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-left"><div class="flow-num">4</div><div class="flow-connector"></div></div>
+            <div class="flow-content">
+              <strong>DOM is rendered</strong>
+              <span>The script computes derived values (KPIs, filtered rows, aggregates) and injects HTML strings directly into the DOM via <code>innerHTML</code>.</span>
+            </div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-left"><div class="flow-num">5</div></div>
+            <div class="flow-content">
+              <strong>User interactions filter in-memory</strong>
+              <span>Search inputs and filter buttons operate on the in-memory array already loaded — no further network requests are made.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div class="card">
+          <h2>File Map</h2>
+          <table class="file-table">
+            <thead>
+              <tr><th>File</th><th>Purpose</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>server.js</td><td>Node.js static file server, no routing logic</td></tr>
+              <tr><td>js/app.js</td><td>Shared globals: utilities + SVG icon map</td></tr>
+              <tr><td>js/dashboard.js</td><td>KPIs, warehouse summary, recent orders</td></tr>
+              <tr><td>js/inventory.js</td><td>Product table, live search + category filter</td></tr>
+              <tr><td>js/orders.js</td><td>Orders table, status filter buttons</td></tr>
+              <tr><td>js/reports.js</td><td>Revenue stats, monthly table, top-5 products</td></tr>
+              <tr><td>css/styles.css</td><td>All styling via CSS custom properties</td></tr>
+              <tr><td>data/products.json</td><td>18 products across 4 categories, 3 warehouses</td></tr>
+              <tr><td>data/orders.json</td><td>28 orders with status, date, and totals</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Known Bugs -->
+        <div class="card">
+          <h2>Known Bugs in reports.js</h2>
+          <div class="bug-list">
+            <div class="bug-item">
+              <span class="bug-num">BUG 1</span>
+              <div>
+                <strong>Console spam</strong>
+                <span><code>console.log("reports debug: rendering")</code> fires in <code>renderReports()</code> and in each of the three sub-render functions on every render call.</span>
+              </div>
+            </div>
+            <div class="bug-item">
+              <span class="bug-num">BUG 2</span>
+              <div>
+                <strong>Broken filter controls</strong>
+                <span><code>year-filter</code> and <code>status-filter-report</code> change handlers are wired up but have empty bodies — they appear functional but do nothing.</span>
+              </div>
+            </div>
+            <div class="bug-item">
+              <span class="bug-num">BUG 3</span>
+              <div>
+                <strong>Wrong average order value</strong>
+                <span>Divides <code>totalRevenue</code> by <code>allProducts.length</code> (18) instead of <code>allOrders.length</code> (28), producing an inflated average.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+</body>
+</html>
